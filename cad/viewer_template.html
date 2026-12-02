@@ -1,0 +1,858 @@
+<title>Aisle Adapter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&family=B612:wght@400;700&display=swap">
+<style>
+/* Layout: a fabrication print. Model on the sheet, title block beside it, notes and tables below. */
+:root{
+  --paper:#E5EAED; --sheet:#F6F8F9; --ink:#14202A; --soft:#465560; --rule:#BCC7CE; --line:#D3DBE0;
+  --tint:#8F5209; --tint-bg:#F4E7D4;
+  --ok:#1C6546; --ok-bg:#DBECE3; --warn:#7D5200; --warn-bg:#F5E8C9; --bad:#9C2720; --bad-bg:#F6DDDA;
+  --ti:#A9AFB3; --ti2:#7E858A; --ure:#DE7A22; --steel:#CACED1;
+  --rubber:#2B3136; --clay:#C4CCD1; --fabric:#7F8A92; --grid:#9AA8B0; --chair:#D7DDE1;
+  --d:'B612','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --b:'Atkinson Hyperlegible','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --m:'B612 Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0F1418; --sheet:#161D22; --ink:#E6ECEF; --soft:#A5B2BB; --rule:#37434C; --line:#29333B;
+  --tint:#E4A95A; --tint-bg:#392B17;
+  --ok:#74CFA5; --ok-bg:#15312A; --warn:#E8C26F; --warn-bg:#392C12; --bad:#F29C92; --bad-bg:#421F19;
+  --ti:#8A9196; --ti2:#676E73; --ure:#E58A38; --steel:#B2B8BC;
+  --rubber:#59626A; --clay:#5A656D; --fabric:#3E474E; --grid:#55626B; --chair:#3E4B54;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F1418; --sheet:#161D22; --ink:#E6ECEF; --soft:#A5B2BB; --rule:#37434C; --line:#29333B;
+  --tint:#E4A95A; --tint-bg:#392B17;
+  --ok:#74CFA5; --ok-bg:#15312A; --warn:#E8C26F; --warn-bg:#392C12; --bad:#F29C92; --bad-bg:#421F19;
+  --ti:#8A9196; --ti2:#676E73; --ure:#E58A38; --steel:#B2B8BC;
+  --rubber:#59626A; --clay:#5A656D; --fabric:#3E474E; --grid:#55626B; --chair:#3E4B54;
+  color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font:400 16.5px/1.55 var(--b)}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:44px}
+.wrap>*{min-width:0}
+h1,h2,h3{font-family:var(--d);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.01em}
+h2{font-size:21px}
+h3{font-size:16px}
+p{margin:0}
+a{color:var(--tint)}
+code{font:400 .9em var(--m)}
+.eyebrow,.lab{font:400 11.5px/1.4 var(--m);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.lede{max-width:66ch;font-size:18px;margin-top:8px}
+.head{display:grid;gap:6px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;background:var(--sheet);border:1px solid var(--rule)}
+.stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.bar.low{border-bottom:0;border-top:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--rule);background:var(--sheet)}
+.seg button,.tog{font:400 12.5px/1 var(--m);color:var(--ink);background:transparent;border:0;padding:9px 11px;cursor:pointer;min-height:34px}
+.seg button+button{border-left:1px solid var(--rule)}
+.tog{border:1px solid var(--rule)}
+.seg button[aria-pressed="true"],.tog[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.view{position:relative;min-height:clamp(380px,60vh,640px);min-width:0;overflow:hidden;cursor:grab;touch-action:none}
+.view:active{cursor:grabbing}
+.view canvas{display:block;position:absolute;inset:0}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lbl{font:700 11.5px/1.2 var(--m);color:var(--tint);background:var(--sheet);padding:2px 5px;border:1px solid var(--line);white-space:nowrap}
+.lbl.part{color:var(--ink);font-weight:400}
+.lbl.bad{color:var(--bad)}
+.readout{position:absolute;left:12px;right:12px;bottom:10px;pointer-events:none;font:400 12.5px/1.45 var(--m);color:var(--soft)}
+.readout span{background:var(--sheet);padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--soft)}
+.block{border-left:1px solid var(--rule);display:grid;align-content:start;min-width:0}
+.row{display:grid;gap:2px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.row b{font:700 16px/1.3 var(--d)}
+.row small{color:var(--soft);font-size:13.5px;line-height:1.35}
+.legend{display:grid;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.legend span{display:flex;gap:9px;align-items:center}
+.legend i{width:13px;height:13px;border:1px solid var(--rule);flex:none}
+.slider{display:grid;gap:7px;padding:12px 14px}
+.slider+.slider{border-top:1px solid var(--line)}
+.slider output{font:700 16px/1.3 var(--d)}
+input[type=range]{width:100%;accent-color:var(--tint);margin:0}
+.notice{border:1px solid var(--warn);background:var(--warn-bg);padding:16px 18px;display:grid;gap:6px;max-width:82ch}
+.notice h2{font-size:18px;color:var(--warn)}
+section{display:grid;gap:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 44px}
+.two>*{min-width:0;display:grid;gap:12px;align-content:start}
+.prose{max-width:68ch;display:grid;gap:10px}
+.tw{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{font:400 11.5px/1.3 var(--m);letter-spacing:.05em;text-transform:uppercase;color:var(--soft);text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--m);font-size:13.5px;white-space:nowrap}
+td code{overflow-wrap:anywhere}
+.pill{display:inline-block;font:700 12px/1 var(--m);padding:4px 7px;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--ok-bg)}
+.pill.watch{color:var(--warn);background:var(--warn-bg)}
+.pill.bad{color:var(--bad);background:var(--bad-bg)}
+.draw{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0;background:var(--sheet);border:1px solid var(--rule)}
+.draw figure{margin:0;padding:12px;min-width:0;display:grid;gap:4px;align-content:start}
+.draw figure+figure{border-left:1px solid var(--line)}
+.draw figure.wide{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);overflow-x:auto}
+.draw figure.wide svg{min-width:620px}
+.draw figure.lo{border-top:1px solid var(--line)}
+.draw figure.lo.first{border-left:0}
+.draw svg{width:100%;height:auto;display:block}
+.draw figcaption{font:400 11.5px/1.3 var(--m);letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+.o{fill:none;stroke:var(--ink);stroke-width:1.1}
+.fl{stroke:var(--ink);stroke-width:1.6}
+.cl{stroke:var(--soft);stroke-width:.7;stroke-dasharray:10 3 2 3}
+.t{fill:var(--ti);stroke:var(--ink);stroke-width:.9}
+.f,.ct2{fill:var(--ti2);stroke:var(--ink);stroke-width:.9}
+.w,.q{fill:var(--rubber);stroke:var(--ink);stroke-width:.8}
+.wc{fill:var(--ti2);stroke:var(--ink);stroke-width:.7}
+.gh{fill:none;stroke:var(--soft);stroke-width:1;stroke-dasharray:6 4}
+.hid{stroke:var(--ink);stroke-width:.8;stroke-dasharray:5 3;fill:none}
+.hidc{stroke:var(--ink);stroke-width:.8;stroke-dasharray:3 2;fill:none}
+.ext{stroke:var(--tint);stroke-width:.6}
+.dim{stroke:var(--tint);stroke-width:.9}
+.ah{fill:var(--tint)}
+.dt{font:700 11.5px var(--m);fill:var(--tint)}
+.lb{font:400 11px var(--m);fill:var(--soft)}
+.tx{font:400 11px var(--m);fill:var(--ink)}
+.ldr{fill:none;stroke:var(--soft);stroke-width:.7}
+.dot{fill:var(--soft)}
+.bolt{fill:var(--tint);stroke:var(--ink);stroke-width:.9}
+.void{fill:var(--sheet);stroke:var(--ink);stroke-width:.7}
+.lbt{font:700 11px var(--m);fill:var(--tint)}
+ul,ol{margin:0;padding-left:22px;display:grid;gap:7px}
+.src{font-size:14px;color:var(--soft)}
+@media (max-width:980px){
+  .bench{grid-template-columns:minmax(0,1fr)}
+  .block{border-left:0;border-top:1px solid var(--rule);grid-template-columns:repeat(2,minmax(0,1fr))}
+  .block>*{min-width:0}
+  .slider,.legend{grid-column:1/-1}
+  .two{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .draw{grid-template-columns:minmax(0,1fr)}
+  .draw figure+figure{border-left:0;border-top:1px solid var(--line)}
+  .view{min-height:max(340px,62vh)}
+  .readout{font-size:11.5px}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+
+<div class="wrap">
+  <header class="head">
+    <p class="eyebrow">Rev F &middot; 2 Nov 2026 &middot; Concept for review, not a certified mobility device</p>
+    <h1>Aisle Adapter</h1>
+    <p class="lede">Two {{LEG_LB}} lb chromoly legs that plug into the back of your 1.25&nbsp;in TiLite frame tubes, one per side. SendCutSend cuts every metal part, tabs and slots locate your welds, and the forks bolt on. The pushrim wheels come off, the chair rolls on two small fixed wheels, and afterward both legs go in a backpack.</p>
+  </header>
+
+  <div class="bench">
+    <div class="stage">
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Scene">
+          <button id="mAdapter" aria-pressed="true">Legs</button>
+          <button id="mChair" aria-pressed="false">On the chair</button>
+          <button id="mPack" aria-pressed="false">Packed</button>
+        </div>
+        <div class="seg" id="stages" role="group" aria-label="Fitting steps" hidden>
+          <button data-stage="0" aria-pressed="false">Wheels on</button>
+          <button data-stage="1" aria-pressed="false">Legs in</button>
+          <button data-stage="2" aria-pressed="true">Wheels off</button>
+        </div>
+      </div>
+      <div id="view" class="view" aria-label="Interactive 3D model. Drag to rotate, scroll or pinch to zoom.">
+        <div class="readout"><span id="readout"></span></div>
+      </div>
+      <div class="bar low">
+        <div class="seg" role="group" aria-label="Camera">
+          <button data-view="iso">3/4</button>
+          <button data-view="rear">Rear</button>
+          <button data-view="side">Side</button>
+          <button data-view="top">Top</button>
+          <button data-view="nub">Nub</button>
+          <button data-view="fork">Fork</button>
+        </div>
+        <button class="tog" id="tDims" aria-pressed="true">Dimensions</button>
+        <button class="tog" id="tExplode" aria-pressed="false">Exploded</button>
+        <button class="tog" id="tSect" aria-pressed="false">Nub section</button>
+      </div>
+    </div>
+    <aside class="block" aria-label="Title block">
+      <div class="row"><span class="lab">One leg</span><b>{{LW}} &times; {{LD}} &times; {{LH}} in</b><small>{{LEG_LB}} lb, wide, deep, tall</small></div>
+      <div class="row"><span class="lab">Both packed</span><b>{{PACKW}} &times; {{LD}} &times; {{LH}} in</b><small>{{MASS}} lb in total</small></div>
+      <div class="row"><span class="lab">Installed width</span><b>{{W}} in</b><small>Flush with the frame tubes at 14 in centers</small></div>
+      <div class="row"><span class="lab">Bore, assumed</span><b>{{BORE}} in</b><small>Only sets the wrap thickness</small></div>
+      <div class="legend" aria-label="Model colors">
+        <span class="lab">Key</span>
+        <span><i style="background:var(--ti2)"></i>4130 legs, nubs and stiffener bars</span>
+        <span><i style="background:var(--steel)"></i>6061 fork plates, steel hardware</span>
+        <span><i style="background:var(--tint)"></i>Chair bolts</span>
+        <span><i style="background:var(--rubber)"></i>Nub wrap, 76 mm inline wheel</span>
+      </div>
+      <div class="slider">
+        <label class="lab" for="nubIn">Floor to nub center</label>
+        <output id="nubOut" for="nubIn">12.74 in</output>
+        <input id="nubIn" type="range" min="11.74" max="17.24" step="0.25" value="12.74">
+      </div>
+      <div class="slider">
+        <label class="lab" for="tubeH">Your floor to tube center</label>
+        <output id="tubeOut" for="tubeH">14.00 in, example</output>
+        <input id="tubeH" type="range" min="13.75" max="17.5" step="0.25" value="14">
+      </div>
+    </aside>
+  </div>
+
+  <section id="shop">
+    <h2>Six files, all from SendCutSend</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Upload</th><th>Part and stock</th><th>Qty</th><th>What the cut gives you</th></tr></thead>
+      <tbody>
+        <tr><td><code>leg_tube_4130_1x095_qty2.step</code></td><td>Leg, 1.00 &times; 0.095 4130 tube, {{LEGCUT}}&nbsp;in long</td><td class="n">2</td><td>Cope with two tabs, {{HOLES}} fork holes.</td></tr>
+        <tr><td><code>nub_tube_4130_1x095_qty2.step</code></td><td>Nub, 1.00 &times; 0.095 4130 tube, {{NUBTOT}}&nbsp;in long</td><td class="n">2</td><td>Bolt slot with lead-in, two slots for the leg tabs, four for the bars.</td></tr>
+        <tr><td><code>nub_bar_4130_250_qty4.dxf</code></td><td>Stiffener bar, 0.250 4130 sheet</td><td class="n">4</td><td>Flat bar with two tabs. The tabs stand proud to clear their 0.375&nbsp;in minimum part size, and you file them flush.</td></tr>
+        <tr><td><code>fork_plate_outer_6061_125_tap_M5_qty2.dxf</code></td><td>Outer fork plate, 0.125 6061 sheet</td><td class="n">2</td><td>Turn on M5 tapping for all three holes, and tumbling.</td></tr>
+        <tr><td><code>fork_plate_inner_6061_125_qty2.dxf</code></td><td>Inner fork plate, 0.125 6061 sheet</td><td class="n">2</td><td>Three 5.2&nbsp;mm clearance holes. Turn on tumbling.</td></tr>
+        <tr><td><code>fork_cradle_6061_187_qty2.dxf</code></td><td>Cradle, 0.187 6061 sheet</td><td class="n">2</td><td>Ring that hugs the leg, with two side lobes.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose">
+      <p><b>The tube files are drawn the way their laser cuts.</b> It cuts square to the tube surface, so a slot comes out narrower at the bore than at the surface. The bolt slot is {{SLOT}}&nbsp;in at the bore and {{SLOTOD}}&nbsp;in at the surface, which clears the bolts with no filing. The cope and tab slots open toward the outside, which gives you a ready-made weld groove.</p>
+      <p><b>The one thing left to machine is the leg holes.</b> The same effect pinches each one to about 0.17&nbsp;in at the bore, too tight for an M5 screw. Run a 5.2&nbsp;mm cobalt bit through all {{HOLES}}. Laser-cut chromoly is hard at the edge and will dull a plain bit.</p>
+      <p><b>What they will not do.</b> They do not tap, countersink or deburr tube, and they do not weld chromoly. Their tapping page lists 6061 from 0.063 to 0.750&nbsp;in with M5 on the chart, but it does not name 0.125 on its own, so check that the option appears when you upload. Prices only come from the upload, so the costs on this page are my estimates.</p>
+    </div>
+  </section>
+
+  <section id="nub">
+    <h2>Nesting: a flat bar beats a nested tube</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Nub</th><th>Each</th><th>Rolling</th><th>Sill drop</th><th>&frac14; in lip</th><th>Hard strike</th><th>Note</th></tr></thead>
+      <tbody>{{NUB_ROWS}}</tbody>
+    </table></div>
+    <div class="prose">
+      <p>These are safety factors on the prongs at your {{RIDER}}&nbsp;lb, all on the same loads and all with a snug wrap.</p>
+      <p><b>Tube inside tube does not work from one supplier.</b> 1.00 &times; 0.095 is the only chromoly tube SendCutSend stocks that fits your bore, and the only thing of theirs that fits inside it is 0.75 &times; 0.125 6061. That is soft, and with nothing tying it in, it adds little.</p>
+      <p><b>Flat bars do the job.</b> One 0.250 chromoly bar in each prong matches Rev D's thick tube, at {{NUB_EACH}}&nbsp;lb a nub against {{NUB_RD}}&nbsp;lb. Each bar slides in from the rear of the nub and lifts up until its two tabs come through the wall.</p>
+      <p><b>Tab position decides whether it works.</b> Stress peaks at the slot root, and a bar only helps there if it is anchored on both sides of it. So the rear tab sits behind the root, in the full ring of the tube. Eight tab welds is the price: four on each nub, each one a short fill in a slot.</p>
+    </div>
+  </section>
+
+  <section id="fork">
+    <h2>Should the forks bolt on? Yes</h2>
+    <div class="prose">
+      <p><b>Bolting removes the parallel problem.</b> The leg holds the plates 1.00&nbsp;in apart at the top and the axle sleeve holds them 1.00&nbsp;in apart at the bottom, so they cannot end up out of parallel. The laser sets every hole, and no weld pulls anything out of line.</p>
+      <p><b>You also get an adjustment.</b> The leg has {{HOLES}} holes {{HOLEP}}&nbsp;in apart, which gives three fork heights, so you can set the height on the chair instead of committing to it at the bench.</p>
+      <p><b>The plates can be aluminum.</b> With no weld on them, 6061 saves weight and needs no paint. Two M5 screws run through both plates and the leg, on the neutral axis of the tube, where the holes cost the leg almost nothing. They sit {{PITCH}}&nbsp;in apart, so a hard strike puts about {{FORK_LB}}&nbsp;lb on a screw in double shear, a safety factor of {{FORK_SF}} in class 8.8 and {{FORK_SF129}} in class 12.9.</p>
+      <p><b>The width stays at {{W}}&nbsp;in.</b> The screws go in from the inboard side and thread into the outer plate, so nothing sticks out on the aisle side. That plate only holds four threads, so use blue threadlocker and {{TORQUE}}&nbsp;N&middot;m ({{TORQUE_IN}}&nbsp;in&middot;lb), and check them before a trip.</p>
+    </div>
+  </section>
+
+  <section id="edges">
+    <h2>Taking the edges off the fork plates</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Option</th><th>What it does</th><th>Cost</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><b>Rounded outline</b></td><td>Three arcs joined by tangent lines, so the plate has no corner anywhere.</td><td>Free</td><td>In the files</td></tr>
+        <tr><td><b>Tumbling</b></td><td>SendCutSend softens every edge after cutting. The plates fit its 4 &times; 7&nbsp;in limit. The radius is not a set number.</td><td>Added to the quote, 1&ndash;2 days</td><td>Turn it on at upload</td></tr>
+        <tr><td><b>Leg cradle</b></td><td>A ring that hugs the leg and gives each plate two flat pads to sit on.</td><td>One small part per leg</td><td>In the files</td></tr>
+        <tr><td>Hand radius</td><td>A file and sandpaper take the edge to about 1/16&nbsp;in, softer than tumbling leaves it. 6061 cuts easily.</td><td>Your time</td><td>Optional, after tumbling</td></tr>
+        <tr><td>One-piece milled fork</td><td>SendCutSend also mills 6061. One block could replace both plates and the cradle, with a bore that hugs the leg all the way round.</td><td>Likely several times the plates</td><td>Not modeled</td></tr>
+        <tr><td>Printed boot</td><td>A soft TPU sleeve over the plates covers every edge, with holes for the screws.</td><td>Cheap, not from SendCutSend</td><td>Not modeled</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose">
+      <p><b>A piece that hugs the leg works.</b> The cradle slides up the leg and sits between the two screws. Flat faces in front of and behind the tube give each plate a pad to sit on, so it no longer rests on a single line down the round tube. Its two side lobes pass through windows in the plates, so the same two screws hold everything, with no glue or extra fasteners. The Fork button above shows it.</p>
+      <p><b>The lobes are what keep the width at {{W}}&nbsp;in.</b> A plain spacer between plate and tube would push the plates apart, and even a 1/16&nbsp;in wall adds 1/8&nbsp;in overall. The lobes put that wall inside the plates instead, and finish flush with their outer faces.</p>
+      <p><b>It is a fit and finish part, not a structural one.</b> The strength table does not count on it. It gives the plates a solid seat and closes the gap beside the tube at that height. Skip it and the plates still work, with the windows left empty.</p>
+    </div>
+  </section>
+
+  <section id="legs">
+    <h2>Why two legs instead of a frame</h2>
+    <div class="prose">
+      <p><b>The frame was the packing problem.</b> At 15.25 &times; 13.5&nbsp;in it will not lie flat in a typical 12&nbsp;in wide daypack, however the wheels are set. The Packed button shows the old frame outline against one.</p>
+      <p><b>The slot made the cross tubes optional.</b> They existed to stop the legs rotating and splaying. With a slot on two bolts, each nub already holds its own leg, so each leg can stand alone.</p>
+      <p><b>It is also cheaper and easier.</b> Removing three tubes removes six welds, the alignment jig, and the 1/16&nbsp;in tolerance on tube spacing. Each leg simply fits its own tube, and the two legs are identical, so either fits either side.</p>
+      <p><b>The trade-off.</b> Each leg now takes its own side load through its own slot. Skidding the rear sideways under load is the case to avoid: lift the rear to shift it instead.</p>
+    </div>
+  </section>
+
+  <section id="wheels">
+    <h2>Should the wheels rotate for storage? No</h2>
+    <div class="prose">
+      <p><b>It would make packing worse.</b> The nub sets the depth of each leg, so turning the wheel saves no depth, and a wheel turned sideways makes the leg 3&nbsp;in wide instead of {{LW}}&nbsp;in.</p>
+      <p><b>It adds what you are trying to remove.</b> A pivot and a lock add weight, machining and play at the bottom of the leg, and a way to roll with a wheel not locked straight.</p>
+      <p><b>A better fix solved the same problem.</b> Each wheel now sits 1.00&nbsp;in forward of its leg, so it no longer sticks out behind. The whole leg stays inside the {{LD}}&nbsp;in length of the nub. Putting the wheel under the bolts also removes most of the leverage on the joint: the load on the nub at a sill drop falls about six times.</p>
+    </div>
+  </section>
+
+  <section id="changes">
+    <h2>What changed from Rev E</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Rev E</th><th>Rev F</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Square-cornered fork plates</td><td>Rounded plates with no corners, tumbled</td><td>Nothing sharp to catch skin, clothing or a bag.</td></tr>
+        <tr><td>Plates resting on a line down the tube</td><td>Leg cradle with flat pads</td><td>Your idea. It gives the plates a flush seat and holds on the same two screws.</td></tr>
+        <tr><td>Screws 0.50&nbsp;in apart, four leg holes</td><td>Screws {{PITCH}}&nbsp;in apart, {{HOLES}} leg holes</td><td>Makes room for the cradle and halves the load on each screw. Still three heights.</td></tr>
+        <tr><td>Stiffener bar 0.339&nbsp;in tall</td><td>0.389&nbsp;in as cut, filed flush after welding</td><td>The Rev E bar was under SendCutSend's 0.375&nbsp;in minimum for 0.250 chromoly, so its file would likely have been rejected.</td></tr>
+        <tr><td>2.79&nbsp;lb</td><td>{{MASS}}&nbsp;lb</td><td>Taller plates and the cradle add a little.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="build">
+    <h2>How to build it</h2>
+    <ol class="prose">
+      <li><b>Measure first,</b> using the table below. If anything differs from the model, the cut files need regenerating before you order.</li>
+      <li><b>Print the test nub</b> (<code>nub_fit_test.stl</code>) and try it on your chair. If it slides over both bolts and seats on the first one, the slot is right.</li>
+      <li><b>Order the six files</b> from SendCutSend, with M5 tapping on the outer plates and tumbling on both plate files.</li>
+      <li><b>Drill the {{HOLES}} holes in each leg</b> through with a 5.2&nbsp;mm cobalt bit. Deburr everything, and scrub the cut edges bright where you will weld.</li>
+      <li><b>Weld the bars into the nub.</b> Slide two bars in from the rear end and lift their tabs through the slots. A 9/32&nbsp;in drill shank between the bars holds both of them out. Fill the four slots, file the welds and tabs level with the tube so the wrap lies flat, and pull the shank.</li>
+      <li><b>Weld the nub to the leg.</b> The two leg tabs drop into the slots under the nub, which sets the leg square and the slot level. Weld around the joint, filling the groove on each side. It needs no heat treat.</li>
+      <li><b>Paint the chromoly,</b> keeping paint out of the slot and the leg holes.</li>
+      <li><b>Bolt on the fork.</b> Slide the cradle up the leg from the bottom, then set a plate on each side with the cradle lobes in its windows. Run M5 &times; 35 button-head screws in from the inboard side, with blue threadlocker, to {{TORQUE}}&nbsp;N&middot;m. Fit the wheel the same way, on its sleeve, bearings and shims. Trim any screw tip that stands proud of the outer plate and file it smooth, then push a plug into the bottom of the leg.</li>
+      <li><b>Build the wrap.</b> Add tape or heat-shrink to the nose until it is a snug push fit in your tube, then slit it open at the slot. This is a structural part, explained under Strength check. Redo it if it goes loose.</li>
+      <li><b>Swap the two chair bolts on each side for class 12.9,</b> about $1 each. Then proof test: sandbags at 1.5 times your weight, rolled over a &frac12;&nbsp;in strip, before you sit in it.</li>
+    </ol>
+  </section>
+
+  <section id="measure">
+    <h2>Measure first</h2>
+    <div class="tw"><table>
+      <thead><tr><th></th><th>Check</th><th>Model assumes</th><th>What it decides</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td><b>Floor to tube center,</b> pushrim wheels on.</td><td>Example 14.00&nbsp;in</td><td>Nub height is this less &frac14;&nbsp;in, so the legs stand plumb. The current {{ZNUB}}&nbsp;in suits a tube 13.0&nbsp;in up, and the fork moves it &frac12;&nbsp;in either way.</td></tr>
+        <tr><td class="n">2</td><td><b>Bolt size and grade.</b> Pull one out, and check for a spacer around it inside the tube.</td><td>M6, no spacer</td><td>Slot width. A spacer means a wider slot.</td></tr>
+        <tr><td class="n">3</td><td><b>Tube end to each bolt center,</b> and whether the bolts sit on the tube center.</td><td>0.60 and 1.60&nbsp;in, centered</td><td>Slot position and nub length. These are scaled from a drawing.</td></tr>
+        <tr><td class="n">4</td><td><b>Clear depth past the second bolt.</b></td><td>{{ENG}}&nbsp;in</td><td>Nub length.</td></tr>
+        <tr><td class="n">5</td><td><b>Bore.</b> Inside calipers at the tube end.</td><td>{{BORE}}&nbsp;in</td><td>Wrap thickness. The steel stays the same.</td></tr>
+        <tr><td class="n">6</td><td><b>Tube center to center.</b></td><td>14.00&nbsp;in</td><td>Nothing to build to now. Only sets the installed width.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="sheet">
+    <h2>Drawing sheet</h2>
+    <div class="draw">
+      <figure><figcaption>Rear view, installed, inches, to scale</figcaption><!--DRAW_REAR--></figure>
+      <figure><figcaption>Side view, chair to the right</figcaption><!--DRAW_SIDE--></figure>
+      <figure class="wide"><figcaption>Nub, make 2</figcaption><!--DRAW_NUB--></figure>
+      <figure class="wide"><figcaption>Leg, make 2</figcaption><!--DRAW_LEG--></figure>
+      <figure class="lo first"><figcaption>Fork plates, make 2 outer and 2 inner</figcaption><!--DRAW_PLATE--></figure>
+      <figure class="lo"><figcaption>Stiffener bar, make 4</figcaption><!--DRAW_BAR--></figure>
+      <figure class="wide"><figcaption>Cradle, make 2</figcaption><!--DRAW_CRADLE--></figure>
+    </div>
+  </section>
+
+  <section id="strength">
+    <h2>Strength check at {{RIDER}} lb</h2>
+    <div class="prose"><p>Load basis: you at {{RIDER}}&nbsp;lb plus chair and adapter, {{ALLUP}}&nbsp;lb all up, with 70% on the legs. That is {{VSTATIC}}&nbsp;lb per wheel at rest and {{VBUMP}}&nbsp;lb dropping off a sill. A &frac14;&nbsp;in lip at walking pace is taken as {{HLIP}}&nbsp;lb at the axle, and a hard strike as {{HHARD}}&nbsp;lb at one axle. The numbers below are safety factors against yield, using 63&nbsp;ksi for the chromoly.</p></div>
+    <div class="tw"><table>
+      <thead><tr><th>Location</th><th>Normal rolling</th><th>Sill drop</th><th>&frac14; in lip</th><th>Hard strike</th></tr></thead>
+      <tbody>{{STRENGTH_ROWS}}</tbody>
+    </table></div>
+    <div class="prose">
+      <p><b>Normal use is comfortable, and so is a &frac14;&nbsp;in lip.</b> A hard strike takes the prongs right up to yield, so the likely result is a small permanent bend, not a break. Take sills slowly or lift the rear, and check the nubs after any hard hit. If SendCutSend's tube is normalized, which is close to 75&nbsp;ksi, the prong margins are about 20% better than shown.</p>
+      <p><b>The wrap is structural.</b> With a snug wrap, the nose bears on the bore and shares a sill strike with the bolts, which see about {{BOLT_LIP}}&nbsp;lb at a lip. If the wrap goes loose, the bolts take all of it, about {{BOLT_LOOSE}}&nbsp;lb. The lip margin then falls to {{LOOSE_P}} on the prongs and {{LOOSE_B88}} on class 8.8 bolts, and a hard strike falls to {{LOOSE_XP}} and {{LOOSE_X88}}. A tight wrap is what makes the table above true.</p>
+      <p><b>Side loads go through the bolts.</b> With no cross tube, a {{FSIDE}}&nbsp;lb sideways skid at one wheel gives {{SIDE129}} on class 12.9 bolts and {{SIDE88}} on class 8.8, which is why step 10 swaps them. These are hand estimates and a beam model of the joint, not FEA.</p>
+    </div>
+  </section>
+
+  <section id="hold">
+    <h2>What holds the legs in</h2>
+    <div class="prose">
+      <p>Gravity and friction, as you said, and that suits a 50 foot trip. With your weight on, each nub has about {{FRIC}}&nbsp;lb of friction in the bore against about {{ROLLF}}&nbsp;lb of rolling drag. Hitting a sill wedges the nub harder, so it pulls tighter in the tube.</p>
+      <p>The one gap is when the weight comes off. If someone lifts the rear of the chair, almost nothing holds a leg in, so a wheel snagging on a lip at that moment could pull it out. Set the rear straight down rather than dragging it.</p>
+    </div>
+  </section>
+
+  <section id="open">
+    <h2>Still open</h2>
+    <ul class="prose">
+      <li><b>No brakes.</b> With the pushrim wheels off, your wheel locks have nothing to press on, and the legs have none. You need some way to hold the chair still for a transfer. It is not in this model.</li>
+      <li><b>Narrower stance.</b> Side-tip angle falls from about {{TILT_OLD}}&deg; to about {{TILT_NEW}}&deg;, assuming a center of gravity 22&nbsp;in off the floor.</li>
+      <li><b>Warranty.</b> TiLite's owner's manual says parts it has not approved void the warranty and can create a safety hazard, even with nothing drilled.</li>
+    </ul>
+  </section>
+
+  <section id="bom">
+    <h2>Parts list, for both legs</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Qty</th><th>Part</th><th>Stock</th><th>Size, inches</th><th>Rough cost</th></tr></thead>
+      <tbody>
+        <tr><td class="n">2</td><td>Leg</td><td>SendCutSend, 4130 tube</td><td class="n">1.00 OD &times; 0.095 &times; {{LEGCUT}}</td><td class="n" rowspan="6">$130&ndash;240</td></tr>
+        <tr><td class="n">2</td><td>Nub</td><td>SendCutSend, 4130 tube</td><td class="n">1.00 OD &times; 0.095 &times; {{NUBTOT}}</td></tr>
+        <tr><td class="n">4</td><td>Stiffener bar</td><td>SendCutSend, 4130 sheet</td><td class="n">0.250</td></tr>
+        <tr><td class="n">2</td><td>Outer fork plate</td><td>SendCutSend, 6061 sheet, tapped</td><td class="n">0.125</td></tr>
+        <tr><td class="n">2</td><td>Inner fork plate</td><td>SendCutSend, 6061 sheet</td><td class="n">0.125</td></tr>
+        <tr><td class="n">2</td><td>Cradle</td><td>SendCutSend, 6061 sheet</td><td class="n">0.187</td></tr>
+        <tr><td class="n">2</td><td>Nub wrap</td><td>Tape or heavy-wall heat-shrink</td><td class="n">To {{WRAPOD}} OD</td><td class="n">$5</td></tr>
+        <tr><td class="n">2</td><td>Wheel</td><td>Inline skate, 85A or harder</td><td class="n">76 &times; 24 mm</td><td class="n">$15</td></tr>
+        <tr><td class="n">4</td><td>Bearing</td><td>608</td><td class="n">8 &times; 22 &times; 7 mm</td><td class="n">$8</td></tr>
+        <tr><td class="n">2</td><td>Axle sleeve</td><td>Steel spacer for M5, trimmed</td><td class="n">8 mm OD &times; 1.00</td><td class="n">$6</td></tr>
+        <tr><td class="n">4</td><td>Thrust shim</td><td>Steel, bearing to plate</td><td class="n">8 &times; 14 &times; 0.5 mm</td><td class="n">$3</td></tr>
+        <tr><td class="n">6</td><td>Fork and axle screw</td><td>M5 button head, alloy steel</td><td class="n">35 mm, trimmed flush</td><td class="n">$4</td></tr>
+        <tr><td class="n">4</td><td>Chair bolts</td><td>Class 12.9, match existing</td><td class="n">M6</td><td class="n">$4</td></tr>
+        <tr><td class="n">2</td><td>Leg plug</td><td>Round tube plug</td><td class="n">1.00 OD &times; 0.095</td><td class="n">$2</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">The SendCutSend figure is my guess until you upload the files. Everything else comes to about $50, plus filler rod and paint. Weight rollup: legs {{M_LEG}} lb, nubs {{M_NUB}} lb, bars {{M_BAR}} lb, plates {{M_PLATE}} lb, wheels and hardware {{M_WHEEL}} lb.</p>
+  </section>
+
+  <section id="bore">
+    <h2>Your tube bore</h2>
+    <div class="prose"><p>TiLite confirms 1.25&nbsp;in OD but does not publish wall thickness. A dealer's ".65" and ".45", with no unit, read as 0.065 and 0.045&nbsp;in, give a bore of {{BORE}}&nbsp;in on the standard frame and {{BORE_SL}}&nbsp;in on the SL. Treat that as an estimate until a caliper confirms it. Only the wrap depends on it.</p></div>
+  </section>
+
+  <section id="sources">
+    <h2>Sources</h2>
+    <ul class="src">
+      <li><a href="https://sendcutsend.com/guidelines/tube-cutting/">SendCutSend tube guidelines</a>: cuts perpendicular to the surface, no taps, countersinks or multi-axis cuts, minimum length.</li>
+      <li><a href="https://sendcutsend.com/materials/tube/4130-chromoly/">SendCutSend 4130 tube</a> and <a href="https://sendcutsend.com/4130-chromoly/">4130 sheet</a>: stock sizes and quoted yield.</li>
+      <li><a href="https://sendcutsend.com/services/tapping/">SendCutSend tapping</a>, <a href="https://sendcutsend.com/services/countersinking/">countersinking</a>, <a href="https://sendcutsend.com/services/welding/">welding</a> and <a href="https://sendcutsend.com/services/cnc-machining/">CNC machining</a>: what each covers.</li>
+      <li><a href="https://sendcutsend.com/guidelines/tumbling/">SendCutSend tumbling guidelines</a>: edge softening, part size and thickness limits.</li>
+      <li><a href="https://sendcutsend.com/materials/min-max/">SendCutSend size chart</a>: minimum part size by material and thickness.</li>
+      <li><a href="https://www.zoro.com/zoro-select-alloy-steel-round-tube-12-in-l-1-in-dia-21463120/i/G103045141/">Zoro</a>: 1 &times; 0.188 4130 seamless tube, the Rev D nub stock.</li>
+      <li><a href="https://permobilwebcdn.azureedge.net/media/yuwdyzem/tilite-rigid-service-manual-1.pdf">TiLite rigid service manual</a>: rear frame bolts, tool sizes, 4.5 cm minimum.</li>
+      <li><a href="https://livingspinal.com/products/tilite-zra-wheelchair.html">Living Spinal ZRA listing</a>: wall figures, printed without units.</li>
+      <li><a href="https://www.freedomhme.com/uploads/userfiles/files/documents/products/aero-z-zra-owners-manual-english.pdf">Aero Z and ZRA owner's manual</a>: weight limits, modification warning.</li>
+    </ul>
+  </section>
+</div>
+
+<script type="application/json" id="mesh-data">/*__MESH_JSON__*/</script>
+<script>
+setTimeout(function(){
+  if(!window.__viewerReady){
+    var v=document.getElementById('view');
+    var n=document.createElement('div');n.className='nogl';
+    n.textContent='The 3D view could not load here. The drawing sheet below shows the same geometry to scale.';
+    v.appendChild(n);
+  }
+},6000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+
+const DATA=JSON.parse(document.getElementById('mesh-data').textContent);
+const D=DATA.d;
+const host=document.getElementById('view'), readout=document.getElementById('readout');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=t=>t*t*(3-2*t);
+const fmt=(v,p=2)=>v.toFixed(p);
+
+/* Example chair: side-view proportions from TiLite's service manual, with the frame tube level.
+   Inches, axle at Y=0. baseH is the tube height the geometry below is drawn at. */
+const EX={endY:-5.2,casterY:15.4,casterZ:2.65,axleZ:12.5,baseH:14};
+
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+host.prepend(renderer.domElement);
+const labelR=new CSS2DRenderer();
+labelR.domElement.className='labels';
+host.appendChild(labelR.domElement);
+
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+const camera=new THREE.PerspectiveCamera(24,1,1,600);
+camera.up.set(0,0,1);
+const controls=new OrbitControls(camera,host);
+controls.enableDamping=true;controls.dampingFactor=.09;controls.minDistance=6;controls.maxDistance=220;
+
+const key=new THREE.DirectionalLight(0xffffff,1.5);
+key.position.set(16,-30,48);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:1,far:130});
+key.shadow.bias=-.0004;key.shadow.radius=5;
+scene.add(key);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a9299,.45));
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.ShadowMaterial({opacity:.16}));
+floor.receiveShadow=true;floor.position.z=-.005;scene.add(floor);
+const dots=[];
+for(let x=-33;x<=33;x+=3)for(let y=-24;y<=42;y+=3)dots.push(x,y,0);
+const gridG=new THREE.BufferGeometry();
+gridG.setAttribute('position',new THREE.Float32BufferAttribute(dots,3));
+const gridM=new THREE.PointsMaterial({size:1.7,sizeAttenuation:false,color:0x9aa8b0,transparent:true,opacity:.75});
+scene.add(new THREE.Points(gridG,gridM));
+
+const std=(o)=>new THREE.MeshStandardMaterial(o);
+const mats={
+  chromoly:std({color:0x6b727a,metalness:.45,roughness:.42,envMapIntensity:1.3}),
+  alu:std({color:0xc9ced2,metalness:.55,roughness:.38,envMapIntensity:1.3}),
+  wrap:std({color:0x2c3136,metalness:0,roughness:.7}),
+  steel:std({color:0xdfe2e5,metalness:.6,roughness:.3,envMapIntensity:1.5}),
+  plastic:std({color:0x24282c,metalness:0,roughness:.6}),
+  urethane_tire:std({color:0x262c31,metalness:0,roughness:.58}),
+  nylon:std({color:0x515860,metalness:0,roughness:.6}),
+  chair:std({color:0xb7bfc5,metalness:.3,roughness:.55,envMapIntensity:1.3}),
+  bolt:std({color:0xb9791f,metalness:.35,roughness:.42}),
+};
+const clay=std({color:0xc4ccd1,metalness:0,roughness:.85});
+const fabric=std({color:0x7f8a92,metalness:0,roughness:.95,side:THREE.DoubleSide});
+const tireM=std({color:0x3a4147,metalness:0,roughness:.9,transparent:true});
+const rimM=std({color:0xb9c1c6,metalness:.4,roughness:.5,transparent:true});
+
+function bytes(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
+function geom(p){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(bytes(p.p)),3));
+  g.setIndex(new THREE.BufferAttribute(p.w?new Uint32Array(bytes(p.i)):new Uint16Array(bytes(p.i)),1));
+  return toCreasedNormals(g,.6);
+}
+
+/* Scene graph: pivot (chair settling about the caster axle) > chair + mount (nub seated in tube) > adapter > one group per leg */
+const pivot=new THREE.Group();pivot.matrixAutoUpdate=false;scene.add(pivot);
+const mount=new THREE.Group();mount.matrixAutoUpdate=false;pivot.add(mount);
+const adapter=new THREE.Group();mount.add(adapter);
+const legGroup={L:new THREE.Group(),R:new THREE.Group()};adapter.add(legGroup.L,legGroup.R);
+const sectG=new THREE.Group();sectG.visible=false;legGroup.R.add(sectG);
+const meshes=[];
+function addPart(p,parent){
+  const m=new THREE.Mesh(geom(p),mats[p.m]);
+  m.castShadow=true;m.receiveShadow=true;
+  m.userData={name:p.n,role:p.role,ex:p.ex};
+  parent.add(m);meshes.push(m);return m;
+}
+DATA.parts.forEach(p=>addPart(p,legGroup[p.n.slice(-1)]));
+DATA.sect.forEach(p=>addPart(p,sectG));
+const cutNames=new Set(DATA.sect.map(p=>p.n));
+
+/* Generic chair, drawn as clay so the adapter stays the subject. chairUp rises with the tube height. */
+const chair=new THREE.Group();chair.visible=false;pivot.add(chair);
+const chairUp=new THREE.Group();chair.add(chairUp);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function pipe(pts,r,seg=70,par=chair,mat=clay){
+  const c=new THREE.CatmullRomCurve3(pts.map(p=>V3(p[0],p[1],p[2])),false,'centripetal');
+  const m=new THREE.Mesh(new THREE.TubeGeometry(c,seg,r,18,false),mat);
+  m.castShadow=true;par.add(m);return m;
+}
+function barX(x0,x1,y,z,r,mat=clay,par=chair){
+  const g=new THREE.CylinderGeometry(r,r,Math.abs(x1-x0),28);g.rotateZ(Math.PI/2);
+  const m=new THREE.Mesh(g,mat);m.position.set((x0+x1)/2,y,z);m.castShadow=true;par.add(m);return m;
+}
+function plate(sx,sy,sz,x,y,z,par=chair,mat=clay){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);
+  m.position.set(x,y,z);m.castShadow=true;par.add(m);return m;
+}
+const H0=EX.baseH,struts=[],links=[];
+for(const s of [-1,1]){
+  const X=s*7,cx=s*5.9;
+  pipe([[X,EX.endY,H0],[X,3,H0],[X,11.8,H0],[X,14.4,H0-.18],[X,16.2,H0-1.1],[X,17.35,H0-2.8],[X,18.2,H0-5],[X,19,H0-7.3]],.625,110,chairUp);
+  pipe([[X,18.55,9.8],[X,19,6.7],[X,19.6,4.2],[X,19.4,3],[X,18.5,2.5],[X,15.9,2.4]],.5,44);
+  pipe([[X,-3.9,H0+1.6],[X,-4.2,H0+7.4],[X,-4.6,H0+15.4]],.5,24,chairUp);
+  plate(.2,3,3.6,X-.72,-3.5,H0+.9,chairUp);plate(.2,3,3.6,X+.72,-3.5,H0+.9,chairUp);
+  for(const y of [EX.endY+.6,EX.endY+1.6])barX(X-.95,X+.95,y,H0,.118,mats.bolt,chairUp);
+  struts.push(plate(.5,1.1,1,X,0,0));
+  /* caster */
+  barX(cx-.5,cx+.5,EX.casterY,EX.casterZ,2.65);
+  barX(cx-.62,cx+.62,EX.casterY,EX.casterZ,.45,std({color:0x8e979d,roughness:.6}));
+  const st=new THREE.CylinderGeometry(.62,.62,2.8,24);st.rotateX(Math.PI/2);
+  const stem=new THREE.Mesh(st,clay);stem.position.set(cx,16.8,7);stem.castShadow=true;chair.add(stem);
+  const lk=new THREE.CylinderGeometry(.4,.4,1,20);lk.rotateX(Math.PI/2);
+  const link=new THREE.Mesh(lk,clay);link.position.set(cx,16.8,0);link.castShadow=true;chair.add(link);links.push(link);
+  pipe([[cx-.62,EX.casterY,EX.casterZ],[cx-.62,16.2,4.2],[cx-.3,16.8,5.6]],.14,18);
+  pipe([[cx+.62,EX.casterY,EX.casterZ],[cx+.62,16.2,4.2],[cx+.3,16.8,5.6]],.14,18);
+  pipe([[cx,16.8,H0-4.9],[(cx+X)/2,17.6,H0-4.85],[X,18.3,H0-4.8]],.4,18,chairUp);
+}
+barX(-7.6,7.6,0,EX.axleZ,.625);
+barX(-7,7,11.8,H0-.1,.375,clay,chairUp);
+barX(-6.4,6.4,-4.45,H0+13,.25,clay,chairUp);
+plate(14,14.6,.06,0,3.2,H0+.62,chairUp,fabric).castShadow=false;
+plate(13.2,.06,11.5,0,-4.35,H0+9.2,chairUp,fabric).castShadow=false;
+plate(10.5,4.6,.1,0,17.9,2.42);
+
+function setChairHeight(){
+  chairUp.position.z=tubeZ-H0;
+  const span=tubeZ-EX.axleZ;
+  struts.forEach(m=>{m.scale.z=span;m.position.z=EX.axleZ+span/2});
+  const top=tubeZ-4.9,lh=Math.max(.02,top-8.4);
+  links.forEach(m=>{m.scale.z=lh;m.position.z=8.4+lh/2});
+}
+
+function pushrim(s){
+  const w=new THREE.Group(),x=s*8.9;
+  const tire=new THREE.TorusGeometry(12,.5,14,96);tire.rotateY(Math.PI/2);
+  const rim=new THREE.TorusGeometry(11.35,.3,10,96);rim.rotateY(Math.PI/2);
+  const hand=new THREE.TorusGeometry(10.5,.38,12,96);hand.rotateY(Math.PI/2);
+  const a=new THREE.Mesh(tire,tireM),b=new THREE.Mesh(rim,rimM),c=new THREE.Mesh(hand,rimM);
+  a.position.x=b.position.x=x;c.position.x=x+s*1.15;[a,b,c].forEach(m=>{m.castShadow=true;w.add(m)});
+  barX(x-1.2,x+1.2,0,0,1.0,rimM,w);
+  const sp=[];for(let i=0;i<28;i++){const t=i/28*Math.PI*2;sp.push(x+s*(i%2?.7:-.7),.9*Math.cos(t),.9*Math.sin(t),x,11.1*Math.cos(t+.28),11.1*Math.sin(t+.28))}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+  w.add(new THREE.LineSegments(sg,new THREE.LineBasicMaterial({color:0x9aa4aa,transparent:true})));
+  const holder=new THREE.Group();holder.position.set(0,0,EX.axleZ);holder.add(w);pivot.add(holder);
+  holder.visible=false;return holder;
+}
+const wheelL=pushrim(-1),wheelR=pushrim(1);
+const spokeMats=[wheelL,wheelR].map(h=>h.children[0].children.find(c=>c.isLineSegments).material);
+
+/* Packed scene: a typical daypack interior and the old frame outline, for scale */
+const packG=new THREE.Group();packG.visible=false;scene.add(packG);
+const packLine=new THREE.LineBasicMaterial({color:0x465560});
+const pack=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(12,7,18)),packLine);
+pack.position.set(0,1,9);packG.add(pack);
+const oldLine=new THREE.LineDashedMaterial({color:0x9c2720,dashSize:.5,gapSize:.3});
+const old=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V3(-7.625,-2.5,0),V3(7.625,-2.5,0),V3(7.625,-2.5,13.54),V3(-7.625,-2.5,13.54)]),oldLine);
+old.computeLineDistances();packG.add(old);
+
+/* State */
+let mode='adapter',stageT=2,stageGoal=2,nubH=D.z_nub,tubeZ=EX.baseH,dimsOn=true,sectOn=false,explodeT=0,explodeGoal=0,packT=0,view='iso',dimView='iso',needs=true;
+const invalidate=()=>{needs=true};
+const M=()=>new THREE.Matrix4();
+function mountMatrix(slide){
+  return M().makeTranslation(0,EX.endY-slide-D.y_tube_end,tubeZ-nubH);
+}
+function wheelHeight(phi){
+  const p=V3(0,D.wheel_offset,D.z_axle).applyMatrix4(mountMatrix(0));
+  const dy=p.y-EX.casterY,dz=p.z-EX.casterZ;
+  return EX.casterZ+dy*Math.sin(phi)+dz*Math.cos(phi);
+}
+function solvePhi(){
+  let a=-.2,b=.6;
+  for(let i=0;i<40;i++){const c=(a+b)/2;(wheelHeight(c)>D.wheel_r)?a=c:b=c}
+  return (a+b)/2;
+}
+function layoutParts(){
+  const dL=nubH-D.z_nub;
+  for(const m of meshes){
+    const u=m.userData;let z=0,sz=1;
+    if(u.role==='upper')z=dL;
+    else if(u.role==='legLow'){const z0=D.z_leg_bottom,z1=D.z_split;sz=(z1+dL-z0)/(z1-z0);z=z0*(1-sz)}
+    m.scale.z=sz;
+    m.position.set(u.ex[0]*explodeT,u.ex[1]*explodeT,z+u.ex[2]*explodeT);
+  }
+  const k=ease(packT)*(D.x_leg-D.plate_half_outer-.01);
+  legGroup.L.position.x=k;legGroup.R.position.x=-k;
+}
+function applyPose(){
+  if(mode!=='chair'){
+    pivot.matrix.identity();mount.matrix.identity();chair.visible=false;wheelL.visible=wheelR.visible=false;
+  }else{
+    chair.visible=true;
+    const t=stageT,slide=9*(1-ease(clamp(t))),off=ease(clamp((t-1)/.6)),settle=ease(clamp((t-1.6)/.4));
+    const phi=solvePhi()*settle;
+    mount.matrix.copy(mountMatrix(slide));
+    pivot.matrix.copy(M().makeTranslation(0,EX.casterY,EX.casterZ).multiply(M().makeRotationX(phi)).multiply(M().makeTranslation(0,-EX.casterY,-EX.casterZ)));
+    const a=1-off;
+    wheelL.visible=wheelR.visible=a>.01;
+    wheelL.position.x=-off*16;wheelR.position.x=off*16;
+    tireM.opacity=rimM.opacity=a;spokeMats.forEach(m=>m.opacity=a);
+  }
+  packG.visible=mode==='pack';
+  pivot.matrixWorldNeedsUpdate=true;mount.matrixWorldNeedsUpdate=true;
+  updateReadout();invalidate();
+}
+function updateReadout(){
+  if(sectOn){readout.textContent=`Cut through the stiffener bars. ${fmt(D.engagement)} in of nub sits in the tube, with both chair bolts in the slot.`;return}
+  if(mode==='pack'){readout.textContent=`Both legs: ${fmt(2*DATA.leg.width)} x ${fmt(DATA.leg.depth)} x ${fmt(DATA.leg.height+nubH-D.z_nub)} in, ${fmt(DATA.mass)} lb. Box is a typical daypack interior, 12 x 7 x 18 in.`;return}
+  if(mode==='adapter'){readout.textContent=`Floor to nub center ${fmt(nubH)} in. Each leg ${fmt(DATA.leg.width)} wide, ${fmt(DATA.leg.depth)} deep, ${fmt(DATA.leg.height+nubH-D.z_nub)} tall.`;return}
+  const phi=solvePhi(),hover=wheelHeight(0)-D.wheel_r,plumb=tubeZ-.25,t=stageGoal;
+  if(hover<0){readout.textContent=`A ${fmt(nubH)} in nub height is too tall for a ${fmt(tubeZ,1)} in tube. The wheels reach the floor before the nubs line up.`;return}
+  if(t===0)readout.textContent=`Example chair with its tube level, ${fmt(tubeZ,1)} in off the floor. Legs are lined up behind it.`;
+  else if(t===1)readout.textContent=`Both legs seated over the bolts. Their wheels hover ${fmt(hover)} in off the floor.`;
+  else readout.textContent=`Pushrim wheels off. The rear drops ${fmt(hover,1)} in and the legs lean ${fmt(phi*180/Math.PI,1)} deg from plumb.`+(Math.abs(nubH-plumb)<.13?' That nub height suits this tube.':` A ${fmt(plumb)} in nub height would stand plumb here.`);
+}
+
+/* Dimensions drawn in the scene */
+const dimG=new THREE.Group();scene.add(dimG);
+const lineM=new THREE.LineBasicMaterial({color:0x8f5209});
+function lbl(text,p,cls='lbl',parent=dimG){
+  const e=document.createElement('div');e.className=cls;e.textContent=text;
+  const o=new CSS2DObject(e);o.position.copy(p);parent.add(o);return o;
+}
+function seg(a,b,par=dimG){
+  const g=new THREE.BufferGeometry().setFromPoints([a,b]);par.add(new THREE.Line(g,lineM));
+}
+const roomy=()=>host.clientWidth>720&&camera.aspect>1.15;
+function dimLine(a,b,text,tick,off){
+  seg(a,b);seg(a.clone().sub(tick),a.clone().add(tick));seg(b.clone().sub(tick),b.clone().add(tick));
+  const p=a.clone().add(b).multiplyScalar(.5);
+  const o=lbl(text,off&&roomy()?p.add(off):p);
+  if(off&&roomy())o.center.set(off.x+off.y>0?0:1,.5);
+}
+function buildDims(){
+  dimG.clear();
+  if(mode==='pack'){
+    lbl('Typical daypack, 12 wide',V3(0,-2.5,18.4));
+    lbl('Rev B frame, 15.25 wide',V3(0,-2.5,14.2),'lbl bad');
+    return;
+  }
+  if(!dimsOn||mode!=='adapter'||sectOn||explodeGoal||dimView==='nub'||dimView==='fork')return;
+  const n=nubH,top=n+.56,tz=V3(0,0,.22),tx=V3(.22,0,0),ty=V3(0,.22,0),y=-1.1,v=dimView;
+  const nubDim=roomy()?`${fmt(n)} to nub center`:`${fmt(n)} high`,depth=`${fmt(DATA.leg.depth)} deep`;
+  if(v==='side'){
+    dimLine(V3(0,3.3,0),V3(0,3.3,n),nubDim,ty,V3(0,.3,0));
+    dimLine(V3(0,D.y_rear,top+1),V3(0,D.y_tip,top+1),depth,tz);
+    dimLine(V3(0,0,-.9),V3(0,D.wheel_offset,-.9),`${fmt(D.wheel_offset)} forward`,tz);
+    return;
+  }
+  dimLine(V3(-D.x_leg,y,top+1),V3(D.x_leg,y,top+1),`${fmt(D.spacing)} center to center`,tz);
+  dimLine(V3(-7.625,y,-1),V3(7.625,y,-1),`${fmt(DATA.env.width)} overall`,tz);
+  if(v==='top'){dimLine(V3(9.4,D.y_rear,n),V3(9.4,D.y_tip,n),depth,tx,V3(.3,0,0));return}
+  dimLine(V3(9.3,0,0),V3(9.3,0,n),nubDim,tx,V3(.3,0,0));
+  if(v==='iso')dimLine(V3(D.x_leg,D.y_rear,top+1),V3(D.x_leg,D.y_tip,top+1),depth,tz);
+}
+const sectLabels=new THREE.Group();adapter.add(sectLabels);
+function buildSectLabels(){
+  sectLabels.clear();
+  if(!sectOn)return;
+  const x=DATA.cut_x,n=nubH;
+  const add=(t,y,dz)=>lbl(t,V3(x,y,n+dz),'lbl part',sectLabels);
+  add('Stiffener bars',.95,.86);
+  add('Slotted nub',2.1,-.88);
+  add('Leg tab',-.1,-.86);
+  if(roomy())add('Chair frame tube',3.6,.88);
+  const b=lbl(roomy()?'Chair bolts in the slot':'Bolts',V3(x,D.y_tip+.12,n),'lbl',sectLabels);
+  b.center.set(0,.5);
+}
+
+/* Camera */
+let camT=null;
+function frameFor(v){
+  const fov=camera.fov*Math.PI/180,fit=r=>r/Math.sin(fov/2)*Math.max(1,1.05/camera.aspect);
+  if(mode==='pack'){
+    const c=V3(0,1,9),dirs={iso:V3(.62,-.78,.36),rear:V3(0,-1,.02),side:V3(1,0,.02),top:V3(0,-.02,1),nub:V3(.62,-.78,.36),fork:V3(.62,-.78,.36)};
+    return{p:c.clone().add(dirs[v].clone().normalize().multiplyScalar(fit(11.5))),t:c};
+  }
+  const chairMode=mode==='chair';
+  if(v==='nub'&&!chairMode){
+    const c=V3(D.x_leg,1.1,nubH-.05);
+    return{p:c.clone().add(V3(.62,.68,.3).normalize().multiplyScalar(fit(2.3))),t:c};
+  }
+  if(v==='fork'&&!chairMode){
+    const c=V3(D.x_leg,.4,D.z_mid-.55);
+    return{p:c.clone().add(V3(.68,-.66,.32).normalize().multiplyScalar(fit(2.7))),t:c};
+  }
+  const c=chairMode?V3(0,6,11):V3(0,.9,6.7),r=chairMode?21:explodeGoal?11:(dimsOn?9.2:8.2);
+  const dirs={iso:V3(.62,-.78,.36),rear:V3(0,-1,.02),side:V3(1,0,.02),top:V3(0,-.02,1),nub:V3(.62,-.78,.36),fork:V3(.62,-.78,.36)};
+  let d=dirs[v].clone().normalize();
+  if(chairMode&&v==='iso')d=V3(.74,-.62,.34).normalize();
+  return{p:c.clone().add(d.multiplyScalar(fit(r))),t:c};
+}
+function goView(v,instant){
+  view=v;dimView=v;buildDims();
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
+  const f=frameFor(v);flyTo(f.p,f.t,instant);
+}
+function flyTo(p,t,instant){
+  if(instant||reduce){camera.position.copy(p);controls.target.copy(t);camT=null;controls.update();invalidate();return}
+  camT={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,s:performance.now(),ms:560};invalidate();
+}
+const mAdapter=document.getElementById('mAdapter'),mChair=document.getElementById('mChair'),mPack=document.getElementById('mPack');
+const tDims=document.getElementById('tDims'),tExplode=document.getElementById('tExplode'),tSect=document.getElementById('tSect');
+function setMode(m){
+  mode=m;
+  mAdapter.setAttribute('aria-pressed',String(m==='adapter'));mChair.setAttribute('aria-pressed',String(m==='chair'));mPack.setAttribute('aria-pressed',String(m==='pack'));
+  document.getElementById('stages').hidden=m!=='chair';
+  tDims.hidden=m!=='adapter';
+  if(m!=='adapter'){setSect(false);setExplode(false)}
+  if(reduce){packT=m==='pack'?1:0;layoutParts()}
+  applyPose();buildDims();goView((view==='nub'||view==='fork')&&m!=='adapter'?'iso':view);
+}
+function setStage(s){
+  stageGoal=s;
+  document.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.stage===s)));
+  if(reduce)stageT=s;
+  applyPose();
+}
+function setSect(on){
+  if(on===sectOn)return;
+  sectOn=on;tSect.setAttribute('aria-pressed',String(on));
+  sectG.visible=on;
+  meshes.forEach(m=>{const n=m.userData.name;if(m.parent===legGroup.R&&cutNames.has(n))m.visible=!on});
+  buildSectLabels();buildDims();updateReadout();invalidate();
+  if(on){
+    setExplode(false);if(mode!=='adapter')setMode('adapter');
+    const c=V3(DATA.cut_x,1.5,nubH-.15);
+    const dist=2.9/Math.sin(camera.fov*Math.PI/360)*Math.max(1,1.05/camera.aspect);
+    flyTo(c.clone().add(V3(1,0,.03).normalize().multiplyScalar(dist)),c);
+    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  }else if(mode==='adapter')goView('iso');
+}
+function setExplode(on){
+  if(!!explodeGoal===on)return;
+  explodeGoal=on?1:0;tExplode.setAttribute('aria-pressed',String(on));
+  if(reduce){explodeT=explodeGoal;layoutParts()}
+  buildDims();invalidate();
+  if(on){if(sectOn)setSect(false);if(mode!=='adapter')setMode('adapter')}
+  if(mode==='adapter'&&!sectOn)goView(view);
+}
+mAdapter.onclick=()=>setMode('adapter');mChair.onclick=()=>setMode('chair');mPack.onclick=()=>setMode('pack');
+document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>setStage(+b.dataset.stage));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(sectOn)setSect(false);goView(b.dataset.view)});
+tDims.onclick=()=>{dimsOn=!dimsOn;tDims.setAttribute('aria-pressed',String(dimsOn));buildDims();invalidate()};
+tExplode.onclick=()=>setExplode(!explodeGoal);
+tSect.onclick=()=>setSect(!sectOn);
+const nubIn=document.getElementById('nubIn'),nubOut=document.getElementById('nubOut');
+nubIn.oninput=()=>{nubH=+nubIn.value;nubOut.textContent=fmt(nubH)+' in';layoutParts();buildDims();buildSectLabels();applyPose()};
+const tubeIn=document.getElementById('tubeH'),tubeOut=document.getElementById('tubeOut');
+tubeIn.oninput=()=>{tubeZ=+tubeIn.value;tubeOut.textContent=fmt(tubeZ)+' in';setChairHeight();if(mode!=='chair')setMode('chair');applyPose()};
+
+/* Theme */
+function theme(){
+  const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
+  gridM.color.set(v('--grid'));lineM.color.set(v('--tint'));clay.color.set(v('--clay'));fabric.color.set(v('--fabric'));
+  packLine.color.set(v('--soft'));oldLine.color.set(v('--bad'));invalidate();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+function resize(){
+  const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
+  renderer.setSize(w,h);labelR.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();invalidate();
+}
+new ResizeObserver(resize).observe(host);
+controls.addEventListener('change',()=>{invalidate()});
+controls.addEventListener('start',()=>{camT=null;if(dimView!=='iso'){dimView='iso';buildDims()}document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed','false'))});
+
+let lastFrame=0;
+function tick(now){
+  requestAnimationFrame(tick);
+  const dt=Math.min(.25,(now-lastFrame)/1000||.016);lastFrame=now;
+  if(camT){
+    const k=ease(clamp((now-camT.s)/camT.ms));
+    const a=camT.p0.clone().sub(camT.t0),b=camT.p1.clone().sub(camT.t1);
+    const r=THREE.MathUtils.lerp(a.length(),b.length(),k);
+    const dir=a.normalize().lerp(b.normalize(),k).normalize();
+    controls.target.lerpVectors(camT.t0,camT.t1,k);
+    camera.position.copy(controls.target).add(dir.multiplyScalar(r));
+    if(k>=1)camT=null;
+    invalidate();
+  }
+  if(stageT!==stageGoal){
+    const step=dt/.8,dir=Math.sign(stageGoal-stageT);
+    stageT=Math.abs(stageGoal-stageT)<step?stageGoal:stageT+dir*step;
+    applyPose();
+  }
+  if(explodeT!==explodeGoal){
+    const step=dt/.55,dir=Math.sign(explodeGoal-explodeT);
+    explodeT=Math.abs(explodeGoal-explodeT)<step?explodeGoal:explodeT+dir*step;
+    layoutParts();invalidate();
+  }
+  const packGoal=mode==='pack'?1:0;
+  if(packT!==packGoal){
+    const step=dt/.6,dir=Math.sign(packGoal-packT);
+    packT=Math.abs(packGoal-packT)<step?packGoal:packT+dir*step;
+    layoutParts();invalidate();
+  }
+  if(controls.update())needs=true;
+  if(needs){needs=false;renderer.render(scene,camera);labelR.render(scene,camera)}
+}
+theme();resize();setChairHeight();layoutParts();applyPose();buildDims();goView('iso',true);
+requestAnimationFrame(tick);
+window.__viewerReady=true;
+</script>

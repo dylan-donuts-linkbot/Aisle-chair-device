@@ -1,0 +1,314 @@
+{
+ "loads": {
+  "rider_lb": 180.0,
+  "all_up_lb": 196,
+  "rear_share": 0.7,
+  "V_static": 69,
+  "V_bump": 171,
+  "H_lip": 52,
+  "H_hard": 104,
+  "F_side": 41,
+  "nub_to_axle_in": 11.24,
+  "M_lip_inlb": 586,
+  "M_hard_inlb": 1172
+ },
+ "sections": {
+  "leg": {
+   "od": 1.0,
+   "wall": 0.095,
+   "id": 0.81,
+   "A": 0.2701,
+   "I": 0.028,
+   "S": 0.0559
+  },
+  "prong": {
+   "s2": 159.99418,
+   "st": 180.13184,
+   "k2": 91676.7619,
+   "kt": 61975.96011,
+   "tab": 2.11165,
+   "S": 0.00482
+  }
+ },
+ "chair_tube_id": {
+  "od": 1.25,
+  "id_std": 1.12,
+  "id_sl": 1.16
+ },
+ "joint": {
+  "rolling": {
+   "bolt1_lb": 0,
+   "bolt2_lb": 0,
+   "bore_end_lb": 57,
+   "bore_tip_lb": 12,
+   "prong_ksi": 2.1,
+   "prong_sf": 29.67
+  },
+  "drop": {
+   "bolt1_lb": 0,
+   "bolt2_lb": 0,
+   "bore_end_lb": 142,
+   "bore_tip_lb": 29,
+   "prong_ksi": 5.3,
+   "prong_sf": 11.87
+  },
+  "lip": {
+   "bolt1_lb": 52,
+   "bolt2_lb": 180,
+   "bore_end_lb": 319,
+   "bore_tip_lb": 208,
+   "prong_ksi": 37.4,
+   "prong_sf": 1.68
+  },
+  "strike": {
+   "bolt1_lb": 104,
+   "bolt2_lb": 402,
+   "bore_end_lb": 699,
+   "bore_tip_lb": 366,
+   "prong_ksi": 66.0,
+   "prong_sf": 0.96
+  }
+ },
+ "joint_loose": {
+  "lip": {
+   "bolt1_lb": 670,
+   "bolt2_lb": 599,
+   "bore_end_lb": 0,
+   "bore_tip_lb": 0,
+   "prong_ksi": 95.9,
+   "prong_sf": 0.66
+  },
+  "strike": {
+   "bolt1_lb": 1258,
+   "bolt2_lb": 1185,
+   "bore_end_lb": 0,
+   "bore_tip_lb": 0,
+   "prong_ksi": 189.6,
+   "prong_sf": 0.33
+  }
+ },
+ "bolts": {
+  "rolling": {
+   "load_lb": 0,
+   "ksi": 0.0,
+   "sf_88": 99.0,
+   "sf_129": 99.0
+  },
+  "drop": {
+   "load_lb": 0,
+   "ksi": 0.0,
+   "sf_88": 99.0,
+   "sf_129": 99.0
+  },
+  "lip": {
+   "load_lb": 180,
+   "ksi": 22.2,
+   "sf_88": 4.15,
+   "sf_129": 7.21
+  },
+  "strike": {
+   "load_lb": 402,
+   "ksi": 49.6,
+   "sf_88": 1.86,
+   "sf_129": 3.23
+  },
+  "land_arm_in": 0.174
+ },
+ "bolts_loose": {
+  "lip": {
+   "load_lb": 670,
+   "ksi": 82.6,
+   "sf_88": 1.11,
+   "sf_129": 1.94
+  },
+  "strike": {
+   "load_lb": 1258,
+   "ksi": 155.1,
+   "sf_88": 0.59,
+   "sf_129": 1.03
+  }
+ },
+ "tube_wall_bearing": {
+  "rolling": {
+   "ksi": 0.0,
+   "sf": 99.0
+  },
+  "drop": {
+   "ksi": 0.0,
+   "sf": 99.0
+  },
+  "lip": {
+   "ksi": 5.9,
+   "sf": 26.78
+  },
+  "strike": {
+   "ksi": 13.1,
+   "sf": 11.99
+  }
+ },
+ "side_skid": {
+  "roll_inlb": 524,
+  "land_lb": 339,
+  "bolt": {
+   "load_lb": 678,
+   "ksi": 83.6,
+   "sf_88": 1.1,
+   "sf_129": 1.91
+  }
+ },
+ "legs": {
+  "rolling": {
+   "ksi": 1.2,
+   "sf": 51.39
+  },
+  "drop": {
+   "ksi": 3.1,
+   "sf": 20.56
+  },
+  "lip": {
+   "ksi": 11.7,
+   "sf": 5.38
+  },
+  "strike": {
+   "ksi": 22.2,
+   "sf": 2.84
+  },
+  "side_skid": {
+   "ksi": 9.4,
+   "sf": 6.72
+  }
+ },
+ "leg_weld": {
+  "rolling": {
+   "ksi": 1.3,
+   "sf": 30.48
+  },
+  "drop": {
+   "ksi": 3.3,
+   "sf": 12.19
+  },
+  "lip": {
+   "ksi": 12.5,
+   "sf": 3.19
+  },
+  "strike": {
+   "ksi": 23.7,
+   "sf": 1.68
+  }
+ },
+ "bar_tabs": {
+  "load_lb": 849,
+  "capacity_lb": 3080,
+  "sf": 3.6
+ },
+ "fork": {
+  "rolling": {
+   "load_lb": 77,
+   "shear_ksi": 1.7,
+   "sf_88": 30.44,
+   "sf_129": 53.42,
+   "plate_ksi": 1.6,
+   "plate_sf": 35.97,
+   "tube_ksi": 2.0,
+   "tube_sf": 45.89
+  },
+  "drop": {
+   "load_lb": 192,
+   "shear_ksi": 4.4,
+   "sf_88": 12.18,
+   "sf_129": 21.37,
+   "plate_ksi": 3.9,
+   "plate_sf": 14.39,
+   "tube_ksi": 5.1,
+   "tube_sf": 18.35
+  },
+  "lip": {
+   "load_lb": 278,
+   "shear_ksi": 6.3,
+   "sf_88": 8.41,
+   "sf_129": 14.75,
+   "plate_ksi": 5.6,
+   "plate_sf": 9.93,
+   "tube_ksi": 7.4,
+   "tube_sf": 12.67
+  },
+  "strike": {
+   "load_lb": 483,
+   "shear_ksi": 11.0,
+   "sf_88": 4.83,
+   "sf_129": 8.47,
+   "plate_ksi": 9.8,
+   "plate_sf": 5.7,
+   "tube_ksi": 12.9,
+   "tube_sf": 7.27
+  }
+ },
+ "plate_bend": {
+  "ksi": 9.1,
+  "sf": 4.37,
+  "window_ksi": 3.8,
+  "window_sf": 10.56
+ },
+ "clamp": {
+  "torque_nm": 2.0,
+  "torque_inlb": 18,
+  "preload_lb": 450,
+  "strip_lb": 1112,
+  "sf": 2.5
+ },
+ "retention": {
+  "friction_each_lb": 14,
+  "rolling_force_lb": 5,
+  "ratio": 2.5,
+  "jam_ratio": 2.7
+ },
+ "stance": {
+  "track_in": 14.0,
+  "wheelbase_in": 20.2,
+  "rear_share_geometry": 0.66,
+  "tip_deg_adapter": 16.8,
+  "tip_deg_normal": 24.8
+ },
+ "nub_options": [
+  {
+   "name": "1.00 &times; 0.095 tube with two 0.250 bars, modeled",
+   "note": "SendCutSend. Eight small tab welds.",
+   "each_lb": 0.25,
+   "S": 0.0048,
+   "rolling": 29.67,
+   "drop": 11.87,
+   "lip": 1.68,
+   "strike": 0.96
+  },
+  {
+   "name": "1.00 &times; 0.095 tube, nothing inside",
+   "note": "SendCutSend. No tab welds, a lot less margin.",
+   "each_lb": 0.21,
+   "S": 0.0048,
+   "rolling": 20.3,
+   "drop": 8.12,
+   "lip": 1.19,
+   "strike": 0.66
+  },
+  {
+   "name": "With a 0.75 &times; 0.125 6061 tube inside",
+   "note": "SendCutSend. Too soft and loose to add much.",
+   "each_lb": 0.28,
+   "S": 0.0051,
+   "rolling": 21.61,
+   "drop": 8.64,
+   "lip": 1.26,
+   "strike": 0.7
+  },
+  {
+   "name": "1.00 &times; 0.188 single tube, Rev D",
+   "note": "Not at SendCutSend. You saw the slot.",
+   "each_lb": 0.43,
+   "S": 0.0068,
+   "rolling": 28.72,
+   "drop": 11.49,
+   "lip": 1.63,
+   "strike": 0.92
+  }
+ ]
+}
